@@ -30,6 +30,7 @@ import {
   stateToFormValues,
 } from '../states-form/conversion';
 import { FormikHelpers } from 'formik';
+import { useModalActionError } from '../../shared/modal-action-error/modal-action-error';
 
 type Props = {
   onClose: () => void;
@@ -41,6 +42,7 @@ const StatesEdit: FC<Props> = ({ onClose }) => {
     projectLanguages: context.project?.languages ?? [],
   }));
   const showNotification = useShowNotification();
+  const { alert, clear, errorSink } = useModalActionError();
   const { id } = useParams<{ id: string }>();
   const stateUpdater = useStateUpdater();
   const stateDeleter = useStateDeleter();
@@ -61,6 +63,7 @@ const StatesEdit: FC<Props> = ({ onClose }) => {
       if (state && data) {
         const updateActions = calculateStateUpdateActions(state, data);
         if (updateActions.length > 0) {
+          clear();
           await stateUpdater
             .execute({
               id: state.id,
@@ -74,14 +77,15 @@ const StatesEdit: FC<Props> = ({ onClose }) => {
                 text: intl.formatMessage(messages.updateSuccess),
               });
             })
-            .catch(graphQLErrorHandler(showNotification, formikHelpers));
+            .catch(graphQLErrorHandler(errorSink('save'), formikHelpers));
         }
       }
     },
-    [state]
+    [state, clear, errorSink]
   );
 
   const handleDelete = async () => {
+    clear();
     await stateDeleter
       .execute({
         id: state?.id,
@@ -95,7 +99,7 @@ const StatesEdit: FC<Props> = ({ onClose }) => {
         });
         onClose();
       })
-      .catch(graphQLErrorHandler(showNotification));
+      .catch(graphQLErrorHandler(errorSink('delete')));
   };
 
   if (error) {
@@ -134,7 +138,10 @@ const StatesEdit: FC<Props> = ({ onClose }) => {
               {intl.formatMessage(messages.title)}
             </ModalPage.Title>
           </ModalPage.Header>
-          <ModalPage.Content>{formProps.formElements}</ModalPage.Content>
+          <ModalPage.Content>
+            {alert}
+            {formProps.formElements}
+          </ModalPage.Content>
           <ModalPage.Footer>
             <Button slot="close" variant="outline" onPress={onClose}>
               {intl.formatMessage(formMessages.cancelButton)}

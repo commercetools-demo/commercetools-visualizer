@@ -80,7 +80,8 @@ feature provides CRUD plus an interactive transition graph for each state type.
 - **FR-007** Revert resets the form to loaded values (disabled when pristine).
 - **FR-008** Delete removes the state (no confirmation dialog) and returns to the list; show
   a deleted notification. The button is **disabled for built-in states**, which the API does not
-  allow to be deleted.
+  allow to be deleted. A failed delete (e.g. `ReferenceExists`) keeps the modal open with an inline
+  error alert (see `specs/README.md` §7).
 
 ## 4. Views & navigation
 

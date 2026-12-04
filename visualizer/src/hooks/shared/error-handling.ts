@@ -66,7 +66,16 @@ const transformErrors = <T>(
   };
 };
 
-type ShowNotification = ReturnType<typeof useShowNotification>;
+// Anything that can take an error notification: `useShowNotification()`'s
+// return value, or a local sink (e.g. an inline alert inside a ModalPage, which
+// covers the shell's page-notification area).
+type ShowNotification =
+  | ReturnType<typeof useShowNotification>
+  | ((notification: {
+      kind: 'error';
+      domain: string;
+      text: string;
+    }) => unknown);
 
 export function graphQLErrorHandler<T>(
   showNotification: ShowNotification,

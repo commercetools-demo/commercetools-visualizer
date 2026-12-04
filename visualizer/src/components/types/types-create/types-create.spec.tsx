@@ -11,7 +11,7 @@ import {
 } from '@commercetools-frontend/application-shell/test-utils';
 import { createApolloClient } from '@commercetools-frontend/application-shell';
 import { NimbusProvider } from '@commercetools/nimbus';
-import { cleanup } from '@testing-library/react';
+import { cleanup, within } from '@testing-library/react';
 import { entryPointUriPath, PERMISSIONS } from '../../../constants';
 import { buildTypeDefinition } from '../../../test-utils/models/types';
 import TypesCreate from './types-create';
@@ -250,7 +250,7 @@ describe('submitting', () => {
     await screen.findByText(/your custom type has been created/i);
   });
 
-  it('shows an API error as a notification and does not call onCreate', async () => {
+  it('shows an API error inside the modal and does not call onCreate', async () => {
     mockServer.use(
       graphql.mutation('CreateTypeDefinition', (_req, res, ctx) =>
         res(
@@ -268,11 +268,12 @@ describe('submitting', () => {
     await waitFor(() => expect(saveButton()).toBeEnabled());
     fireEvent.click(saveButton());
 
-    await screen.findByText(/already exists/i);
+    // Page notifications are hidden behind the ModalPage overlay.
+    await within(screen.getByRole('dialog')).findByText(/already exists/i);
     expect(onCreate).not.toHaveBeenCalled();
   });
 
-  it('shows a generic API error as a notification', async () => {
+  it('shows a generic API error inside the modal', async () => {
     mockServer.use(
       graphql.mutation('CreateTypeDefinition', (_req, res, ctx) =>
         res(
@@ -287,7 +288,8 @@ describe('submitting', () => {
     await waitFor(() => expect(saveButton()).toBeEnabled());
     fireEvent.click(saveButton());
 
-    await screen.findByText(/boom/i);
+    // Page notifications are hidden behind the ModalPage overlay.
+    await within(screen.getByRole('dialog')).findByText(/boom/i);
     expect(onCreate).not.toHaveBeenCalled();
   });
 });

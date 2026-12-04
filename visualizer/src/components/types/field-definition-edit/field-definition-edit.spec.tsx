@@ -9,7 +9,7 @@ import {
 } from '@commercetools-frontend/application-shell/test-utils';
 import { createApolloClient } from '@commercetools-frontend/application-shell';
 import { NimbusProvider } from '@commercetools/nimbus';
-import { cleanup } from '@testing-library/react';
+import { cleanup, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { entryPointUriPath, PERMISSIONS } from '../../../constants';
 import {
@@ -369,7 +369,10 @@ describe('updating a field definition', () => {
     await userEvent.type(await labelInput(), 'x');
     await saveChanges();
 
-    await screen.findByText(/Concurrent modification boom/);
+    // Page notifications are hidden behind the ModalPage overlay.
+    await within(screen.getByRole('dialog')).findByText(
+      /Concurrent modification boom/
+    );
     expect(
       screen.queryByText('Field Definition updated')
     ).not.toBeInTheDocument();

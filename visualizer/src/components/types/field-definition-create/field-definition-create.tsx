@@ -20,6 +20,7 @@ import {
   useTypeFieldTypes,
 } from '../../../hooks';
 import { FormikHelpers } from 'formik';
+import { useModalActionError } from '../../shared/modal-action-error/modal-action-error';
 
 type Props = {
   onClose: () => Promise<void>;
@@ -36,6 +37,8 @@ const FieldDefinitionCreate: FC<Props> = ({ onClose }) => {
   });
 
   const showNotification = useShowNotification();
+
+  const { alert, clear, errorSink } = useModalActionError();
   const typeDefinitionUpdater = useTypeDefinitionUpdater();
   const { types } = useTypeFieldTypes();
   const { dataLocale, projectLanguages } = useApplicationContext((context) => ({
@@ -50,6 +53,7 @@ const FieldDefinitionCreate: FC<Props> = ({ onClose }) => {
       formikHelpers: FormikHelpers<TFormValues>
     ) => {
       const actionDraft = fromFormValuesToTFieldDefinitionInput(formikValues);
+      clear();
       await typeDefinitionUpdater
         .execute({
           id: id,
@@ -64,9 +68,9 @@ const FieldDefinitionCreate: FC<Props> = ({ onClose }) => {
           });
           return onClose();
         })
-        .catch(graphQLErrorHandler(showNotification, formikHelpers));
+        .catch(graphQLErrorHandler(errorSink('create'), formikHelpers));
     },
-    [id, typeDefinitionUpdater, version]
+    [id, typeDefinitionUpdater, version, clear, errorSink]
   );
 
   return (
@@ -91,7 +95,10 @@ const FieldDefinitionCreate: FC<Props> = ({ onClose }) => {
               {intl.formatMessage(messages.modalTitle)}
             </ModalPage.Title>
           </ModalPage.Header>
-          <ModalPage.Content>{formProps.formElements}</ModalPage.Content>
+          <ModalPage.Content>
+            {alert}
+            {formProps.formElements}
+          </ModalPage.Content>
           <ModalPage.Footer>
             <Button slot="close" variant="outline" onPress={onClose}>
               {intl.formatMessage(messages.revert)}

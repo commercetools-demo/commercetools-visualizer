@@ -17,6 +17,7 @@ import { useStateCreator, graphQLErrorHandler } from '../../../hooks';
 import { useParams } from 'react-router-dom';
 import { TStateType } from '../../../types/generated/ctp';
 import { FormikHelpers } from 'formik';
+import { useModalActionError } from '../../shared/modal-action-error/modal-action-error';
 
 type Props = {
   onClose: () => void;
@@ -29,6 +30,7 @@ const StatesCreate: FC<Props> = ({ onClose, onCreate }) => {
   }));
   const { type } = useParams<{ type: string }>();
   const showNotification = useShowNotification();
+  const { alert, clear, errorSink } = useModalActionError();
   const stateCreator = useStateCreator();
   const canManage = useIsAuthorized({
     demandedPermissions: [PERMISSIONS.Manage],
@@ -40,6 +42,7 @@ const StatesCreate: FC<Props> = ({ onClose, onCreate }) => {
       formikHelpers: FormikHelpers<TFormValues>
     ) => {
       const draft = formValuesToState(formikValues);
+      clear();
       await stateCreator
         .execute({
           draft: draft,
@@ -52,9 +55,9 @@ const StatesCreate: FC<Props> = ({ onClose, onCreate }) => {
           });
           createState?.id && onCreate(createState?.id);
         })
-        .catch(graphQLErrorHandler(showNotification, formikHelpers));
+        .catch(graphQLErrorHandler(errorSink('create'), formikHelpers));
     },
-    [stateCreator]
+    [stateCreator, clear, errorSink]
   );
 
   const newType = Object.keys(TStateType).find(
@@ -80,7 +83,10 @@ const StatesCreate: FC<Props> = ({ onClose, onCreate }) => {
               {intl.formatMessage(messages.title)}
             </ModalPage.Title>
           </ModalPage.Header>
-          <ModalPage.Content>{formProps.formElements}</ModalPage.Content>
+          <ModalPage.Content>
+            {alert}
+            {formProps.formElements}
+          </ModalPage.Content>
           <ModalPage.Footer>
             <Button slot="close" variant="outline" onPress={onClose}>
               {intl.formatMessage(formMessages.cancelButton)}

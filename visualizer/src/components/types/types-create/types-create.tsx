@@ -18,6 +18,7 @@ import { TTypeDefinitionDraft } from '../../../types/generated/ctp';
 import messages from './messages';
 import { graphQLErrorHandler, useTypeDefinitionCreator } from '../../../hooks';
 import { FormikHelpers } from 'formik';
+import { useModalActionError } from '../../shared/modal-action-error/modal-action-error';
 
 type Props = {
   linkToHome: string;
@@ -31,6 +32,7 @@ const TypesCreate: FC<Props> = ({ linkToHome, onClose, onCreate }) => {
     projectLanguages: context.project?.languages ?? [],
   }));
   const showNotification = useShowNotification();
+  const { alert, clear, errorSink } = useModalActionError();
   const typeDefinitionCreator = useTypeDefinitionCreator();
   const canManage = useIsAuthorized({
     demandedPermissions: [PERMISSIONS.Manage],
@@ -52,6 +54,7 @@ const TypesCreate: FC<Props> = ({ linkToHome, onClose, onCreate }) => {
 
         resourceTypeIds: formikValues.resourceTypeIds,
       };
+      clear();
       await typeDefinitionCreator
         .execute({
           draft: draft,
@@ -64,9 +67,9 @@ const TypesCreate: FC<Props> = ({ linkToHome, onClose, onCreate }) => {
           });
           createTypeDefinition?.id && onCreate(createTypeDefinition?.id);
         })
-        .catch(graphQLErrorHandler(showNotification, formikHelpers));
+        .catch(graphQLErrorHandler(errorSink('create'), formikHelpers));
     },
-    [intl, typeDefinitionCreator]
+    [intl, typeDefinitionCreator, clear, errorSink]
   );
 
   return (
@@ -101,7 +104,10 @@ const TypesCreate: FC<Props> = ({ linkToHome, onClose, onCreate }) => {
               {intl.formatMessage(messages.title)}
             </ModalPage.Title>
           </ModalPage.Header>
-          <ModalPage.Content>{formProps.formElements}</ModalPage.Content>
+          <ModalPage.Content>
+            {alert}
+            {formProps.formElements}
+          </ModalPage.Content>
           <ModalPage.Footer>
             <Button slot="close" variant="outline" onPress={onClose}>
               {intl.formatMessage(formMessages.cancelButton)}

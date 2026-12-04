@@ -48,6 +48,7 @@
   "EditType.button.back": "Zur Liste der Typen",
   "EditType.form.message.success": "Ihr Typ wurde gespeichert.",
   "EditType.form.message.update.success": "Ihr Typ wurde aktualisiert.",
+  "EditType.form.message.delete.success": "Ihr Typ wurde gelöscht.",
   "EditType.message.create.error": "Etwas ist schiefgelaufen. Der Typ wurde nicht gespeichert. {message}",
   "EditType.title": "Typ bearbeiten",
   "Extension.Destination.destinationAwsAccessKey": "AccessKey",
@@ -400,5 +401,9 @@
   "Welcome.types.content": "Mit Typen können Sie zusätzliche projektspezifische Felder für Ressourcen und Datentypen definieren, sogenannte „Custom Fields“.",
   "Welcome.types.title": "Typen",
   "Welcome.types.viewButton": "Typen anzeigen",
-  "FieldDefinition.form.nameTypeConflict": "Ein Feld mit dem Namen \"{name}\" existiert bereits im Typ \"{typeKey}\", der für denselben Ressourcentyp gilt, mit dem Typ {existingType}. Felder mit demselben Namen müssen denselben Typ haben."
+  "FieldDefinition.form.nameTypeConflict": "Ein Feld mit dem Namen \"{name}\" existiert bereits im Typ \"{typeKey}\", der für denselben Ressourcentyp gilt, mit dem Typ {existingType}. Felder mit demselben Namen müssen denselben Typ haben.",
+  "EditCustomObject.form.message.delete.success": "Ihr Custom Object wurde gelöscht.",
+  "ModalActionError.save.title": "Ihre Änderungen konnten nicht gespeichert werden.",
+  "ModalActionError.create.title": "Dies konnte nicht erstellt werden.",
+  "ModalActionError.delete.title": "Dies konnte nicht gelöscht werden."
 }

@@ -623,7 +623,10 @@ describe('failures', () => {
     await chooseType('Number');
     await submit();
 
-    await screen.findByText(/Duplicate field name boom/);
+    // Page notifications are hidden behind the ModalPage overlay.
+    await within(screen.getByRole('dialog')).findByText(
+      /Duplicate field name boom/
+    );
     expect(
       screen.queryByText('Field Definition updated')
     ).not.toBeInTheDocument();

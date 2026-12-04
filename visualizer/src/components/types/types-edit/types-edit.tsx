@@ -17,6 +17,7 @@ import { transformLocalizedFieldToLocalizedString } from '@commercetools-fronten
 import { DOMAINS } from '@commercetools-frontend/constants';
 import { formValuesToDoc } from '../type-definition-connectors';
 import { PERMISSIONS } from '../../../constants';
+import { useModalActionError } from '../../shared/modal-action-error/modal-action-error';
 import TypesForm, { TFormValues } from '../types-form/types-form';
 import formMessages from '../types-form/messages';
 
@@ -55,6 +56,8 @@ const TypesEdit: FC<Props> = ({ linkToHome, onClose }) => {
     id: id,
   });
 
+  const { alert, clear, errorSink } = useModalActionError();
+
   const handleSubmit = useCallback(
     async (
       formikValues: TFormValues,
@@ -74,6 +77,7 @@ const TypesEdit: FC<Props> = ({ linkToHome, onClose }) => {
           ...calculateTypeDefinitionUpdateActions(typeDefinition, data),
         ];
         if (updateActions.length > 0) {
+          clear();
           await typeDefinitionUpdater
             .execute({
               id: typeDefinition.id,
@@ -87,15 +91,23 @@ const TypesEdit: FC<Props> = ({ linkToHome, onClose }) => {
                 text: intl.formatMessage(messages.updateSuccess),
               });
             })
-            .catch(graphQLErrorHandler(showNotification, formikHelpers));
+            .catch(graphQLErrorHandler(errorSink('save'), formikHelpers));
         }
       }
     },
-    [intl, showNotification, typeDefinition, typeDefinitionUpdater]
+    [
+      clear,
+      errorSink,
+      intl,
+      showNotification,
+      typeDefinition,
+      typeDefinitionUpdater,
+    ]
   );
 
   const handleDelete = async () => {
     if (typeDefinition) {
+      clear();
       await typeDefinitionDeleter
         .execute({
           id: typeDefinition.id,
@@ -105,11 +117,11 @@ const TypesEdit: FC<Props> = ({ linkToHome, onClose }) => {
           showNotification({
             kind: 'success',
             domain: DOMAINS.SIDE,
-            text: intl.formatMessage(messages.updateSuccess),
+            text: intl.formatMessage(messages.deleteSuccess),
           });
           onClose();
         })
-        .catch(graphQLErrorHandler(showNotification));
+        .catch(graphQLErrorHandler(errorSink('delete')));
     }
   };
 
@@ -168,7 +180,10 @@ const TypesEdit: FC<Props> = ({ linkToHome, onClose }) => {
               {intl.formatMessage(messages.title)}
             </ModalPage.Title>
           </ModalPage.Header>
-          <ModalPage.Content>{formProps.formElements}</ModalPage.Content>
+          <ModalPage.Content>
+            {alert}
+            {formProps.formElements}
+          </ModalPage.Content>
           <ModalPage.Footer>
             <Button slot="close" variant="outline" onPress={onClose}>
               {intl.formatMessage(formMessages.cancelButton)}

@@ -26,4 +26,9 @@ export default defineMessages({
     description: 'Success message for update type',
     defaultMessage: 'Your Type has been updated.',
   },
+  deleteSuccess: {
+    id: 'EditType.form.message.delete.success',
+    description: 'Success message for delete type',
+    defaultMessage: 'Your Type has been deleted.',
+  },
 });

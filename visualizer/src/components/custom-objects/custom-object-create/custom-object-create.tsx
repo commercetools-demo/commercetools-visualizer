@@ -20,6 +20,7 @@ import {
   useCustomObjectCreatorOrUpdater,
 } from '../../../hooks';
 import { FormikHelpers } from 'formik';
+import { useModalActionError } from '../../shared/modal-action-error/modal-action-error';
 
 type Props = {
   onClose: () => Promise<void>;
@@ -36,12 +37,14 @@ const CustomObjectCreate: FC<Props> = ({ onClose, onSuccess }) => {
   });
   const extensionCreator = useCustomObjectCreatorOrUpdater();
   const showNotification = useShowNotification();
+  const { alert, clear, errorSink } = useModalActionError();
   const handleSubmit = useCallback(
     async (
       formikValues: TFormValues,
       formikHelpers: FormikHelpers<TFormValues>
     ) => {
       const draft = formValuesToTCustomObject(formikValues);
+      clear();
       await extensionCreator
         .execute({
           draft: draft,
@@ -54,9 +57,9 @@ const CustomObjectCreate: FC<Props> = ({ onClose, onSuccess }) => {
           });
           return onSuccess(createOrUpdateCustomObject?.id || '');
         })
-        .catch(graphQLErrorHandler(showNotification, formikHelpers));
+        .catch(graphQLErrorHandler(errorSink('create'), formikHelpers));
     },
-    [extensionCreator]
+    [extensionCreator, clear, errorSink]
   );
   return (
     <CustomObjectForm
@@ -77,7 +80,10 @@ const CustomObjectCreate: FC<Props> = ({ onClose, onSuccess }) => {
               {intl.formatMessage(messages.title)}
             </ModalPage.Title>
           </ModalPage.Header>
-          <ModalPage.Content>{formProps.formElements}</ModalPage.Content>
+          <ModalPage.Content>
+            {alert}
+            {formProps.formElements}
+          </ModalPage.Content>
           <ModalPage.Footer>
             <Button slot="close" variant="outline" onPress={onClose}>
               {intl.formatMessage(formMessages.cancelButton)}

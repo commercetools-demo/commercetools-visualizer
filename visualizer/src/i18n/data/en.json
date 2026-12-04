@@ -48,6 +48,7 @@
   "EditType.button.back": "To Types list",
   "EditType.form.message.success": "Your Type has been saved.",
   "EditType.form.message.update.success": "Your Type has been updated.",
+  "EditType.form.message.delete.success": "Your Type has been deleted.",
   "EditType.message.create.error": "Something went wrong. The Type was not saved. {message}",
   "EditType.title": "Edit Type",
   "Extension.Destination.destinationAwsAccessKey": "AccessKey",
@@ -400,5 +401,9 @@
   "Welcome.types.content": "Types allow you to define additional project-specific fields on resources and data types, so-called \"Custom Fields.\"",
   "Welcome.types.title": "Types",
   "Welcome.types.viewButton": "View Types",
-  "FieldDefinition.form.nameTypeConflict": "A field named \"{name}\" already exists on the type \"{typeKey}\", which applies to the same resource type, with the type {existingType}. Fields with the same name must have the same type."
+  "FieldDefinition.form.nameTypeConflict": "A field named \"{name}\" already exists on the type \"{typeKey}\", which applies to the same resource type, with the type {existingType}. Fields with the same name must have the same type.",
+  "EditCustomObject.form.message.delete.success": "Your Custom Object has been deleted.",
+  "ModalActionError.save.title": "Your changes could not be saved.",
+  "ModalActionError.create.title": "This could not be created.",
+  "ModalActionError.delete.title": "This could not be deleted."
 }

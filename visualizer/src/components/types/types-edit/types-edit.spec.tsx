@@ -338,7 +338,10 @@ describe('saving', () => {
     await waitFor(() => expect(saveButton).toBeEnabled());
     fireEvent.click(saveButton);
 
-    await screen.findByText(/Concurrent modification boom/);
+    // Page notifications are hidden behind the ModalPage overlay.
+    await within(screen.getByRole('dialog')).findByText(
+      /Concurrent modification boom/
+    );
     expect(
       screen.queryByText('Your Type has been updated.')
     ).not.toBeInTheDocument();
@@ -370,19 +373,35 @@ describe('deleting', () => {
     expect(calls).toEqual([{ id: TEST_TYPE_ID, version: TYPE_VERSION }]);
   });
 
-  it('shows an error and does not close when the delete fails', async () => {
+  it('shows the error inside the modal and does not close when the delete fails', async () => {
     const onClose = jest.fn();
+    const message =
+      'Can not delete a type while it is referenced by at least one order.';
     useMockServerHandlers([
       typeHandler(),
       graphql.mutation('DeleteTypeDefintion', (_req, res, ctx) =>
-        res(ctx.errors([{ message: 'Type is still in use' }]))
+        res(
+          ctx.errors([
+            {
+              message,
+              path: ['deleteTypeDefinition'],
+              extensions: { code: 'ReferenceExists', referencedBy: 'order' },
+            },
+          ])
+        )
       ),
     ]);
     renderApp({}, true, onClose);
 
     fireEvent.click(await screen.findByRole('button', { name: /delete/i }));
 
-    await screen.findByText(/Type is still in use/);
+    // Page notifications render behind the ModalPage overlay, so the error
+    // must be part of the modal itself.
+    const dialog = screen.getByRole('dialog');
+    expect(
+      await within(dialog).findByText('This could not be deleted.')
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText(message)).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });
 

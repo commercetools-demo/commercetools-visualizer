@@ -30,6 +30,7 @@ import {
   calculateFieldDefinitionUpdateActions,
 } from '../../../hooks';
 import { FormikHelpers } from 'formik';
+import { useModalActionError } from '../../shared/modal-action-error/modal-action-error';
 
 type Props = {
   onClose: () => void;
@@ -41,6 +42,7 @@ const FieldDefinitionEdit: FC<Props> = ({ onClose }) => {
     fieldDefinitionName: string;
   }>();
   const showNotification = useShowNotification();
+  const { alert, clear, errorSink } = useModalActionError();
 
   const canManage = useIsAuthorized({
     demandedPermissions: [PERMISSIONS.Manage],
@@ -73,6 +75,7 @@ const FieldDefinitionEdit: FC<Props> = ({ onClose }) => {
           toPickedFieldDefinition(fieldDefinitionInput)
         );
         if (actions.length > 0) {
+          clear();
           await typeDefinitionUpdater
             .execute({
               id: id,
@@ -87,11 +90,20 @@ const FieldDefinitionEdit: FC<Props> = ({ onClose }) => {
                 text: intl.formatMessage(messages.fieldDefinitionUpdated, {}),
               });
             })
-            .catch(graphQLErrorHandler(showNotification, formikHelpers));
+            .catch(graphQLErrorHandler(errorSink('save'), formikHelpers));
         }
       }
     },
-    [fieldDefinitions, id, intl, refetch, typeDefinitionUpdater, version]
+    [
+      fieldDefinitions,
+      id,
+      intl,
+      refetch,
+      typeDefinitionUpdater,
+      version,
+      clear,
+      errorSink,
+    ]
   );
 
   if (error) {
@@ -133,7 +145,10 @@ const FieldDefinitionEdit: FC<Props> = ({ onClose }) => {
               {intl.formatMessage(messages.modalTitle)}
             </ModalPage.Title>
           </ModalPage.Header>
-          <ModalPage.Content>{formProps.formElements}</ModalPage.Content>
+          <ModalPage.Content>
+            {alert}
+            {formProps.formElements}
+          </ModalPage.Content>
           <ModalPage.Footer>
             <Button slot="close" variant="outline" onPress={onClose}>
               {intl.formatMessage(messages.revert)}

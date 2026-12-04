@@ -16,4 +16,9 @@ export default defineMessages({
     description: 'Success message for update type',
     defaultMessage: 'Your Custom Object has been updated.',
   },
+  deleteSuccess: {
+    id: 'EditCustomObject.form.message.delete.success',
+    description: 'Success message for delete custom object',
+    defaultMessage: 'Your Custom Object has been deleted.',
+  },
 });

@@ -31,6 +31,7 @@ import {
   useCustomObjectCreatorOrUpdater,
 } from '../../../hooks';
 import { FormikHelpers } from 'formik';
+import { useModalActionError } from '../../shared/modal-action-error/modal-action-error';
 
 type Props = {
   onClose: () => Promise<void>;
@@ -44,6 +45,7 @@ const CustomObjectEdit: FC<Props> = ({ onClose, onIdChange }) => {
   }));
   const { id } = useParams<{ id: string }>();
   const showNotification = useShowNotification();
+  const { alert, clear, errorSink } = useModalActionError();
   const customObjectUpdater = useCustomObjectCreatorOrUpdater();
   const customObjectDeleter = useCustomObjectDeleter();
   const canManage = useIsAuthorized({
@@ -61,6 +63,7 @@ const CustomObjectEdit: FC<Props> = ({ onClose, onIdChange }) => {
     ) => {
       const data = formValuesToTCustomObject(formikValues);
       if (customObject) {
+        clear();
         await customObjectUpdater
           .execute({
             draft: data,
@@ -77,14 +80,15 @@ const CustomObjectEdit: FC<Props> = ({ onClose, onIdChange }) => {
               await onIdChange(createOrUpdateCustomObject?.id || '');
             }
           })
-          .catch(graphQLErrorHandler(showNotification, formikHelpers));
+          .catch(graphQLErrorHandler(errorSink('save'), formikHelpers));
       }
     },
-    [refetch, customObject, customObjectUpdater]
+    [refetch, customObject, customObjectUpdater, clear, errorSink]
   );
 
   const handleDelete = async () => {
     if (customObject) {
+      clear();
       await customObjectDeleter
         .execute({
           id: customObject.id,
@@ -94,11 +98,11 @@ const CustomObjectEdit: FC<Props> = ({ onClose, onIdChange }) => {
           showNotification({
             kind: 'success',
             domain: DOMAINS.SIDE,
-            text: intl.formatMessage(messages.updateSuccess),
+            text: intl.formatMessage(messages.deleteSuccess),
           });
           return onClose();
         })
-        .catch(graphQLErrorHandler(showNotification));
+        .catch(graphQLErrorHandler(errorSink('delete')));
     }
   };
 
@@ -140,7 +144,10 @@ const CustomObjectEdit: FC<Props> = ({ onClose, onIdChange }) => {
               {intl.formatMessage(messages.title)}
             </ModalPage.Title>
           </ModalPage.Header>
-          <ModalPage.Content>{formProps.formElements}</ModalPage.Content>
+          <ModalPage.Content>
+            {alert}
+            {formProps.formElements}
+          </ModalPage.Content>
           <ModalPage.Footer>
             <Button slot="close" variant="outline" onPress={onClose}>
               {intl.formatMessage(formMessages.cancelButton)}

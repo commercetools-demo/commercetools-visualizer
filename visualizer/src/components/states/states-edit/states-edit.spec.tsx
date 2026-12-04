@@ -5,6 +5,7 @@ import {
   fireEvent,
   screen,
   waitFor,
+  within,
   mapResourceAccessToAppliedPermissions,
   renderAppWithRedux,
   type TRenderAppWithReduxOptions,
@@ -328,5 +329,55 @@ describe('key and type of a state that is not built in', () => {
     expect(calls[0].actions).toEqual([
       { changeType: { type: 'RecurringOrderState' } },
     ]);
+  });
+});
+
+// Page notifications render behind the ModalPage overlay, so errors must be
+// part of the modal itself.
+describe('API errors', () => {
+  it('shows a failed save inside the modal', async () => {
+    setup(buildState());
+    mockServer.use(
+      graphql.mutation('UpdateState', (_req, res, ctx) =>
+        res(ctx.errors([{ message: 'Concurrent modification boom' }]))
+      )
+    );
+    renderApp();
+    await rename('Renamed');
+    save();
+
+    const dialog = screen.getByRole('dialog');
+    expect(
+      await within(dialog).findByText('Your changes could not be saved.')
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText('Concurrent modification boom')
+    ).toBeInTheDocument();
+  });
+
+  it('shows a failed delete inside the modal', async () => {
+    setup(buildState());
+    const message =
+      'Can not delete a state while it is referenced by at least one order.';
+    mockServer.use(
+      graphql.mutation('DeleteState', (_req, res, ctx) =>
+        res(
+          ctx.errors([
+            {
+              message,
+              extensions: { code: 'ReferenceExists', referencedBy: 'order' },
+            },
+          ])
+        )
+      )
+    );
+    renderApp();
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+
+    const dialog = screen.getByRole('dialog');
+    expect(
+      await within(dialog).findByText('This could not be deleted.')
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText(message)).toBeInTheDocument();
   });
 });

@@ -5,6 +5,7 @@ import {
   fireEvent,
   screen,
   waitFor,
+  within,
   mapResourceAccessToAppliedPermissions,
   renderAppWithRedux,
   type TRenderAppWithReduxOptions,
@@ -198,5 +199,27 @@ describe('roles', () => {
     await waitFor(() => expect(calls).toHaveLength(1), { timeout: 8000 });
     expect(calls[0].draft.type).toBe('OrderState');
     expect(calls[0].draft).not.toHaveProperty('roles');
+  });
+});
+
+describe('API errors', () => {
+  it('shows a failed create inside the modal (page notifications are hidden behind it)', async () => {
+    setup();
+    mockServer.use(
+      graphql.mutation('CreateState', (_req, res, ctx) =>
+        res(ctx.errors([{ message: 'Create boom' }]))
+      )
+    );
+    renderApp();
+    await fillKey();
+    await save();
+
+    const dialog = screen.getByRole('dialog');
+    expect(
+      await within(dialog).findByText('This could not be created.', undefined, {
+        timeout: 8000,
+      })
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText('Create boom')).toBeInTheDocument();
   });
 });

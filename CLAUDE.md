@@ -152,6 +152,13 @@ formikHelpers, errorCodeMapping?)` (`src/hooks/shared/error-handling.ts`). Pass 
 `ErrorCodeMapping` (`{ errorCode, errorObject }[]`) when a specific GraphQL error code
 (e.g. `DuplicateField`) should surface as a Formik field error instead of a generic
 notification — see `subscription-details-page.tsx` for the pattern.
+`DOMAINS.PAGE` notifications are rendered by the app shell in the page layout, *behind* a
+Nimbus `ModalPage` overlay — dispatched (so jsdom tests find the text) but invisible. Every
+modal therefore uses `useModalActionError()` (`src/components/shared/modal-action-error/`):
+pass `errorSink('save' | 'create' | 'delete')` to `graphQLErrorHandler` instead of
+`showNotification`, render `alert` at the top of `ModalPage.Content`, and call `clear()` before
+each mutation. Success notifications stay on `DOMAINS.SIDE`. Assert errors in tests via
+`within(screen.getByRole('dialog'))`, not `screen`.
 
 ### Specs / constitution
 

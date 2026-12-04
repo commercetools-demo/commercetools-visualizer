@@ -56,6 +56,9 @@ types, date/time variants, enums (plain and localized), references, and `Set` co
 - **FR-004** In edit, Name and Description are editable; Key and Resource type IDs are
   read-only. Save persists only changed name/description via update actions.
 - **FR-005** Delete removes the entire Type. Show a success notification; return to the list.
+  If the API rejects the delete (e.g. `ReferenceExists`: the Type is still used by an order or
+  another resource), the edit modal stays open and shows an inline error alert with the API's
+  message (see `specs/README.md` §7).
 
 ### Field definitions
 

@@ -61,6 +61,11 @@ These principles apply to every feature and are not repeated in each spec.
 7. **Feedback.** Success and error operations show a notification (MC side channel).
    GraphQL errors are converted to human-readable messages. List and detail views show a
    loading indicator while fetching and an error notification on failure.
+   Exception: the MC's *page* notifications render behind a full-screen `ModalPage`, so an
+   operation that fails while a modal is open must show its error inside the modal (an
+   inline alert at the top of the content, titled by the failed operation — save, create or
+   delete — with the API's messages below), not as a page notification. This applies to every
+   create/edit modal.
 
 8. **List conventions.** List views are paginated and (where supported) sortable, with a
    "no items available" empty state and row-click navigation to the detail/edit view.

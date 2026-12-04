@@ -41,7 +41,9 @@ a create form with a full JSON editor, and an edit form for the JSON value.
 - **FR-004** Container and Key are read-only; the JSON **Value** is editable. Save persists
   via the create-or-update operation with the current version; on success show an updated
   notification, refetch list and object, and reset the form to the saved state.
-- **FR-005** Delete removes the object (with version), refetches the list, and returns to the list.
+- **FR-005** Delete removes the object (with version), refetches the list, and returns to the list with a
+  "deleted" success notification. A failed delete keeps the modal open with an inline error
+  alert (see `specs/README.md` §7).
 
 ### JSON value handling
 
